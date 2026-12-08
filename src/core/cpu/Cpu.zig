@@ -86,14 +86,14 @@ pub fn fetch(self: *Cpu) u8 {
 
 /// Gets flag from flags register
 pub fn getFlag(self: *const Cpu, flag: Registers.Flag) bool {
-    const bit: u3 = @intFromEnum(flag);
+    const bit: u3 = @backingInt(flag);
 
     return ((self.regs.F >> bit) & 0b1) == 1;
 }
 
 /// Sets the flags register
 pub fn setFlag(self: *Cpu, flag: Registers.Flag, value: bool) void {
-    const bit: u3 = @intFromEnum(flag);
+    const bit: u3 = @backingInt(flag);
 
     if (value) {
         self.regs.F |= @as(u8, 1) << bit;

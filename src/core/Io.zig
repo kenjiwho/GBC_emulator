@@ -118,7 +118,7 @@ fn setKey1(self: *Io, value: u8) void {
 
 pub fn request_interrupt(self: *Io, interrupt: Interrupts) void {
     const interrupt_flag = self.IOPorts[0x0F];
-    const new_flag = interrupt_flag | (@as(u8, 1) << @intFromEnum(interrupt));
+    const new_flag = interrupt_flag | (@as(u8, 1) << @backingInt(interrupt));
     self.IOPorts[0x0F] = new_flag;
 }
 

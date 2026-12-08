@@ -146,7 +146,7 @@ const PaletteGuess = union(enum) {
 
 fn guess_palettes(self: *TileWindow) [2][384]?PaletteGuess {
     // Initialize all 768 tiles across both banks as having no known palette
-    var guesses: [2][384]?PaletteGuess = .{ .{null} ** 384, .{null} ** 384 };
+    var guesses: [2][384]?PaletteGuess = .{ @splat(null), @splat(null) };
 
     // 1. Scan the BG and Window Maps (0x9800 to 0x9FFF)
     for (0x9800..0xA000) |map_addr| {

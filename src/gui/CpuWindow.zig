@@ -74,34 +74,30 @@ pub fn handle_event(self: *CpuWindow, event: zsdl3.SDL_Event) AppActions {
 pub fn render(self: *CpuWindow) void {
     _ = zsdl3.renderClear(self.renderer);
 
-    const debug_text = std.fmt.bufPrintZ(
-        &self.text_buffer,
-        "=== REGISTERS ===\n" ++
-            "PC: {X:0>4}   SP: {X:0>4}\n" ++
-            "AF: {X:0>4}   BC: {X:0>4}\n" ++
-            "DE: {X:0>4}   HL: {X:0>4}\n\n" ++
-            "=== CPU FLAGS ===\n" ++
-            "Z: {}  N: {}  H: {}  C: {}\n\n" ++
-            "=== MEMORY AT PC ===\n" ++
-            "[{X:0>4}]: {X:0>2} {X:0>2} {X:0>2} {X:0>2}\n",
-        .{
-            self.gbc.cpu.regs.PC,
-            self.gbc.cpu.regs.SP,
-            self.gbc.cpu.regs.getAF(),
-            self.gbc.cpu.regs.getBC(),
-            self.gbc.cpu.regs.getDE(),
-            self.gbc.cpu.regs.getHL(),
-            @intFromBool(self.gbc.cpu.getFlag(.Z)),
-            @intFromBool(self.gbc.cpu.getFlag(.N)),
-            @intFromBool(self.gbc.cpu.getFlag(.H)),
-            @intFromBool(self.gbc.cpu.getFlag(.C)),
-            self.gbc.cpu.regs.PC,
-            self.gbc.bus.read_raw(self.gbc.cpu.regs.PC),
-            self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 1),
-            self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 2),
-            self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 3),
-        },
-    ) catch "Buffer too small";
+    const debug_text = std.fmt.bufPrintSentinel(&self.text_buffer, "=== REGISTERS ===\n" ++
+        "PC: {X:0>4}   SP: {X:0>4}\n" ++
+        "AF: {X:0>4}   BC: {X:0>4}\n" ++
+        "DE: {X:0>4}   HL: {X:0>4}\n\n" ++
+        "=== CPU FLAGS ===\n" ++
+        "Z: {}  N: {}  H: {}  C: {}\n\n" ++
+        "=== MEMORY AT PC ===\n" ++
+        "[{X:0>4}]: {X:0>2} {X:0>2} {X:0>2} {X:0>2}\n", .{
+        self.gbc.cpu.regs.PC,
+        self.gbc.cpu.regs.SP,
+        self.gbc.cpu.regs.getAF(),
+        self.gbc.cpu.regs.getBC(),
+        self.gbc.cpu.regs.getDE(),
+        self.gbc.cpu.regs.getHL(),
+        @intFromBool(self.gbc.cpu.getFlag(.Z)),
+        @intFromBool(self.gbc.cpu.getFlag(.N)),
+        @intFromBool(self.gbc.cpu.getFlag(.H)),
+        @intFromBool(self.gbc.cpu.getFlag(.C)),
+        self.gbc.cpu.regs.PC,
+        self.gbc.bus.read_raw(self.gbc.cpu.regs.PC),
+        self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 1),
+        self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 2),
+        self.gbc.bus.read_raw(self.gbc.cpu.regs.PC +% 3),
+    }, 0) catch "Buffer too small";
 
     self.text_box.text_data = debug_text;
     self.text_box.render(self.renderer, self.font);
